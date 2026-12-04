@@ -56,9 +56,10 @@ CaO, Na₂O, K₂O, P₂O₅, MnO, C, SO₃, F, Cl, S, CO₂, SO) и рассч�
 
 ## Быстрый старт
 
-Нужен **Python 3.12+ (64-бит)**. Компилятор не требуется: PyQt6, numpy,
-scipy и остальные зависимости ставятся готовыми колёсами. GUI работает на
-Windows, Linux и macOS; portable-сборка ниже — для Windows x64.
+Нужен **Python 3.12+ (64-бит)**. Компилятор не нужен: PyQt6, NumPy, SciPy
+и остальные зависимости устанавливаются как готовые бинарные пакеты
+(wheels), а не собираются из исходников. GUI работает на Windows, Linux и
+macOS; портативная сборка ниже — для Windows x64.
 
 ```bash
 cd minlith_modern
@@ -82,7 +83,7 @@ python -m src report examples/input.xlsx --template full -o report.pdf
 ```
 
 В `examples/input.xlsx` четыре образца: гранит, базальт, сланец и песчаник.
-После расчёта в консоли будет что-то вроде:
+Вывод в консоли будет примерно таким:
 
 ```
 Гранит   -> TYPE_2
@@ -101,7 +102,7 @@ python -m src report examples/input.xlsx --template full -o report.pdf
   и геохимических индексов (CIA, ICV, PIA, ASI, AI).
 - **GUI**: перетаскивание файлов, таблица ввода, предпросмотр, прогресс,
   результаты, маршрут веток, светлая и тёмная темы.
-- **Диаграммы**: 8 статических (matplotlib) и 6 интерактивных HTML (Plotly).
+- **Диаграммы**: 8 статических (Matplotlib) и 6 интерактивных HTML (Plotly).
 - **Отчёты** PDF, Word и HTML по 5 шаблонам, со встроенными диаграммами.
 - **Экспорт** в Excel, CSV, JSON и LaTeX; импорт XRF (Bruker, Panalytical
   и совместимые форматы) и таблиц `.xlsx`/`.xls`/`.csv`/`.zip`.
@@ -110,17 +111,17 @@ python -m src report examples/input.xlsx --template full -o report.pdf
 
 ## Движки расчёта
 
+Поддерживаются два движка:
+
 | Движок | Что делает | Когда использовать |
 |---|---|---|
-| `excel_parity` | Повторяет алгоритм Excel в float64 без пошаговых `ROUND`. | Основной режим; используется CLI `calculate` по умолчанию. |
+| `excel_parity` | Повторяет алгоритм Excel в float64 без пошаговых `ROUND`. | Основной режим; используется в GUI и CLI по умолчанию. |
 | `excel_exact` | Полная копия книги MINLITH: формулы, VBA-логика и пошаговые `ROUND`, включая накопление ошибки округления. | Сверка с оригинальным Excel «бит в бит». |
-| `geological_theory` | Самостоятельный расчёт по геологической теории (файлы 00–07). | Исследования и сравнение с Excel-логикой. Это же режим по умолчанию у `Calculator()` без конфига. |
-| `python_rework` | Заявленная Python-переработка. | **В разработке.** Пока не подключена и автоматически откатывается на `geological_theory`. |
 
 Выбор движка:
 
 - в GUI — «Настройки» → «Движок расчёта»;
-- на верхней панели — две кнопки Excel-режимов (`excel_parity` и `excel_exact`);
+- на верхней панели — две кнопки выбора режима Excel (`excel_parity` и `excel_exact`);
 - в CLI — `--engine` / `-e`;
 - в API — `CalculationConfig(calculation_engine="...")`.
 
@@ -177,20 +178,19 @@ python -m src export-db -o export.json
 | `--verbose`, `-V` | `calculate` | Подробный вывод и debug trace. |
 | `--timeout N` | `calculate` | Таймаут расчёта на образец, секунд (по умолчанию 120). |
 | `--config FILE` | `calculate` | JSON-файл конфигурации. |
-| `--engine`, `-e` | `calculate` | Движок расчёта; см. [таблицу выше](#движки-расчёта). |
+| `--engine`, `-e` | `calculate` | Движок расчёта: `excel_parity` или `excel_exact`; см. [таблицу выше](#движки-расчёта). |
 | `--no-cache` | `calculate` | Не использовать кэш результатов. |
 | `--force` | `calculate` | Пересчитать, игнорируя кэш. |
-| `--format`, `-f` | `calculate`, `report` | Формат результата: `xlsx`, `csv`, `json`, `pdf`, `docx`, `html`. Для `report` это формат отчёта. У `chart` формат определяется расширением `-o` и флагом `--interactive`. |
+| `--format`, `-f` | `calculate`, `report` | Формат результата: `xlsx`, `csv`, `json`, `pdf`, `docx`, `html`. Для `report` это формат отчёта. Для `chart` формат определяется расширением `-o` и флагом `--interactive`. |
 | `--template`, `-t` | `calculate`, `report` | Шаблон отчёта: `brief`, `standard`, `full`, `core`, `geochemical`. |
 | `--type`, `-T` | `chart` | Тип диаграммы; список — `python -m src list-charts`. |
 | `--dpi N` | `chart` | Разрешение изображения. |
 | `--interactive` | `chart` | Экспорт в интерактивный HTML (Plotly). |
 
-Глобальные флаги `--timeout`, `--config`, `--engine` и `--verbose` сейчас
-читает только `calculate`. Команды `chart` и `report` используют
-`Calculator()` с настройками по умолчанию (в том числе `geological_theory`).
+`--timeout`, `--config`, `--engine` и `--verbose` относятся к `calculate`.
+Команды `chart` и `report` используют движок `excel_parity` по умолчанию.
 
-> Точные названия диаграмм для `--type` смотрите в `python -m src list-charts`.
+> Доступные типы диаграмм для `--type` смотрите в `python -m src list-charts`.
 > Например, для A-CN-K используйте `--type a-cn-k`, для столбчатой —
 > `--type bar`. Значение `tas` в этой версии не поддерживается.
 
@@ -223,22 +223,21 @@ print(result.anomalies)           # список аномалий/гипотез
 
 ## Диаграммы и отчёты
 
-- **8 статических диаграмм (matplotlib):** bar, pie, defect, A-CN-K, heatmap,
+- **8 статических диаграмм (Matplotlib):** bar, pie, defect, A-CN-K, heatmap,
   rock type, box plot, PCA biplot.
 - **6 интерактивных диаграмм (Plotly HTML):** bar, pie, A-CN-K, heatmap,
   boxplot, rock type.
 - **5 шаблонов отчётов:** brief, standard, full, core, geochemical.
 
-Авторитетные списки формируют сами команды:
+Актуальные списки выводят сами команды:
 
 ```bash
 python -m src list-charts
 python -m src list-templates
 ```
 
-> В CLI флаг `--interactive` сейчас гарантированно работает для `bar`, `pie`
-> и `heatmap`. Остальные интерактивные типы (A-CN-K, box plot, rock type)
-> доступны из GUI.
+> В CLI флаг `--interactive` работает для `bar`, `pie` и `heatmap`.
+> Остальные интерактивные типы (A-CN-K, box plot, rock type) доступны из GUI.
 
 В GUI диаграммы открываются на странице «Диаграммы»: выберите типы,
 образцы и минералы, затем нажмите «Построить выбранные». Интерактивный HTML
@@ -297,7 +296,7 @@ minlith_modern/
 ├── docs/                # скриншоты, теория, спецификации
 ├── scripts/             # сборка, калибровка, проверка паритета
 ├── templates/           # Excel-шаблоны и шаблоны отчётов
-├── build_exe.bat        # portable-сборка
+├── build_exe.bat        # портативная сборка
 ├── build_installer.bat  # установщик Windows
 ├── pyproject.toml
 ├── CHANGELOG.md
@@ -317,7 +316,7 @@ minlith_modern/
 
 **Excel-файл не читается.** Поддерживаются `.xlsx`, `.xls`, `.csv` и `.zip`.
 В листе должны быть названия образцов в строке 1 (начиная с колонки B) и
-оксиды `SiO2`…`SO` в колонках A, строки 2–19. Готовый образец формата —
+оксиды `SiO2`…`SO` в колонках A, строки 2–19. Готовый пример формата —
 `examples/input.xlsx`.
 
 **Предупреждение о сумме оксидов.** Нормальный диапазон — 98–102 %.
@@ -326,7 +325,7 @@ minlith_modern/
 **Диаграммы пустые.** Сначала выполните расчёт, затем на странице
 «Диаграммы» выберите типы и нажмите «Построить выбранные».
 
-**Portable-сборка не запускается.** Копируйте всю папку `MINLITH`, а не
+**Портативная сборка не запускается.** Копируйте всю папку `MINLITH`, а не
 только `.exe`; сборка рассчитана на Windows x64.
 
 ## Лицензирование

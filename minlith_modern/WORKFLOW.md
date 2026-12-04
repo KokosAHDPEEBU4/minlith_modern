@@ -15,7 +15,7 @@ python -m src calculate input.xlsx -o results.xlsx
 ### 2. Тестирование
 
 ```bash
-# Все тесты (1323 passed, 4 skipped)
+# Все тесты (1324 passed, 4 skipped)
 python -m pytest tests/ -v
 
 # С покрытием

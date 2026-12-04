@@ -86,24 +86,6 @@ class MainWindow(QMainWindow):
             lambda: self._set_engine("excel_exact"))
         self._engine_bar.addWidget(self._btn_excel_exact)
 
-        self._btn_geological_theory = QToolButton()
-        self._btn_geological_theory.setText("Геол. теория")
-        self._btn_geological_theory.setCheckable(True)
-        self._btn_geological_theory.setToolTip(
-            "geological_theory — самостоятельная попытка по геологической теории")
-        self._btn_geological_theory.clicked.connect(
-            lambda: self._set_engine("geological_theory"))
-        # Not added to the top toolbar until the engine is finished.
-
-        self._btn_python_rework = QToolButton()
-        self._btn_python_rework.setText("Python-переработка")
-        self._btn_python_rework.setCheckable(True)
-        self._btn_python_rework.setToolTip(
-            "python_rework — реализация, переработанная под Python (плейсхолдер)")
-        self._btn_python_rework.clicked.connect(
-            lambda: self._set_engine("python_rework"))
-        # Not added to the top toolbar until the engine is finished.
-
         self._update_engine_buttons()
 
         central = QWidget()
@@ -431,5 +413,3 @@ class MainWindow(QMainWindow):
         engine = LEGACY_ENGINE_ALIASES.get(engine, engine)
         self._btn_excel_parity.setChecked(engine == "excel_parity")
         self._btn_excel_exact.setChecked(engine == "excel_exact")
-        self._btn_geological_theory.setChecked(engine == "geological_theory")
-        self._btn_python_rework.setChecked(engine == "python_rework")

@@ -93,11 +93,13 @@ src/
 |---|---|---|
 | `excel_parity` | `core/excel_parity/` | Алгоритм Excel в float64, без пошаговых `ROUND`. |
 | `excel_exact` | `core/excel_exact/` | 1:1 с Excel: формулы, VBA-порядок, пошаговые `ROUND`. |
-| `geological_theory` | `core/geological_theory.py` | Самостоятельная реализация по теории. |
-| `python_rework` | — | Заглушка, откатывается на `geological_theory`. |
 
-`Calculator()` без аргументов использует `geological_theory`;
-CLI `calculate` по умолчанию передаёт `excel_parity`.
+`Calculator()` без аргументов сохраняет легаси-дефолт `geological_theory`
+для обратной совместимости API; CLI-команды передают `excel_parity`.
+
+Модули `core/geological_theory.py` и заглушка `python_rework` остаются в
+коде только для обратной совместимости старых конфигов и API. В GUI и CLI
+они не выводятся.
 
 `excel_parity` заполняет `BranchPath` — список принятых решений и веток.
 На нём построены страница «Граф разветвлений», подсветка маршрута,

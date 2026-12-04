@@ -201,7 +201,8 @@ class CalculationConfig:
     timeout_seconds: int = 120
     batch_size: int | str = "auto"
     # "excel_parity" | "excel_exact" | "geological_theory" | "python_rework"
-    # (безопасный дефолт; приложение явно ставит "excel_parity")
+    # (легаси-движки остаются для совместимости старых конфигов и API;
+    # в GUI/CLI пользователю доступны только excel_parity и excel_exact)
     calculation_engine: str = "geological_theory"
     # Ручной выбор веток (override): {decision_id: branch_id}. Пусто — авто.
     branch_overrides: dict[str, str] = field(default_factory=dict)
