@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Установочная версия для ПК (Setup-инсталлятор).** `build_installer.bat` собирает `../minlith_exe/MINLITH-Setup-<версия>.exe` (Inno Setup 6): сам запускает `build_exe.bat`, версию берёт из `pyproject.toml`, ISCC ищется в Program Files/реестре (или `ISCC_EXE`), при отсутствии ставится через winget. Установщик: язык RU/EN, Program Files или per-user `%LocalAppData%\Programs` без админа (`PrivilegesRequiredOverridesAllowed`), ярлыки «Пуск» + рабочий стол (опц.), `/VERYSILENT`, деинсталлятор; данные `~/.minlith` при удалении сохраняются. Иконка приложения `assets/minlith.ico` (генератор `scripts/make_icon.py`: кристалл на тёмной плитке) — теперь и у exe (`--icon` PyInstaller), и у Setup/ярлыков. Скрипт установщика: `installer/minlith_installer.iss`.
 - **Воспроизводимая проверка синтетической сетки.** Новый скрипт
   `scripts/verify_synthetic_grid.py` строит детерминированный корпус из
   16 000 составов (seed 20260916) по 13 оксидам в петрохимическом конверте

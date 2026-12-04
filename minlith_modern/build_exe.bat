@@ -36,6 +36,7 @@ mkdir "%OUT%"
 echo [4/4] Сборка MINLITH.exe (onedir%ONEFILE%)...
 python -m PyInstaller --noconfirm --clean --windowed %ONEFILE% ^
     --name MINLITH ^
+    --icon "%PROJ%assets\minlith.ico" ^
     --distpath "%OUT%" ^
     --workpath "%OUT%\_work" ^
     --specpath "%OUT%" ^

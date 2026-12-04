@@ -54,6 +54,15 @@ python -m mypy src/ --ignore-missing-imports
 Optional-поля PyQt) — это предсуществующий долг, целенаправленно не обнулён.
 Команда запускается для контроля новых ошибок.
 
+### 4. Сборка для распространения
+
+```bash
+build_exe.bat              :: portable onedir -> ../minlith_exe/MINLITH/
+build_installer.bat        :: установщик MINLITH-Setup-<версия>.exe (Inno Setup 6;
+                              сам вызывает build_exe.bat, версия из pyproject.toml)
+python scripts/make_icon.py  :: перегенерация assets/minlith.ico
+```
+
 ## Структура проекта
 
 ```

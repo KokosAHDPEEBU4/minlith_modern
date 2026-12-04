@@ -176,6 +176,26 @@ Python/PyInstaller проверяются автоматически (PyInstalle
 
 Ручные варианты: `python build.py` (старый, onedir) или `pyinstaller minlith.spec`.
 
+### Установочная версия (инсталлятор)
+
+```bat
+build_installer.bat
+```
+
+Результат: **`../minlith_exe/MINLITH-Setup-<версия>.exe`** — обычный
+установщик Windows (версия берётся из `pyproject.toml`). Скрипт сам
+запускает `build_exe.bat` (свежая onedir-сборка), затем Inno Setup 6:
+ISCC ищется в Program Files и реестре (или переменная `ISCC_EXE`),
+при отсутствии ставится автоматически через winget.
+
+Установщик «как у обычных приложений»: выбор языка (русский/английский),
+установка в Program Files (по умолчанию) или в `%LocalAppData%\Programs`
+(без прав администратора — переключается в диалоге или ключом
+`/CURRENTUSER`), ярлык в меню «Пуск» (+ опционально на рабочий стол),
+тихая установка ключами `/VERYSILENT /NORESTART`, деинсталляция через
+«Установка и удаление программ». Данные пользователя (`~/.minlith`:
+настройки и база расчётов) при удалении программы сохраняются.
+
 ## Тесты
 
 ```bash
@@ -236,6 +256,9 @@ minlith_modern/
 │   └── ...
 ├── calibrate.py        # CLI для калибровки
 ├── calibration_config.json
+├── build_installer.bat # Установочная версия: MINLITH-Setup-<версия>.exe (Inno Setup 6)
+├── assets/minlith.ico  # Иконка приложения (генератор — scripts/make_icon.py)
+├── installer/minlith_installer.iss  # Скрипт установщика (Inno Setup 6)
 └── minlith.spec        # PyInstaller
 ```
 
