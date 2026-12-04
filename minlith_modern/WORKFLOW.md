@@ -6,11 +6,10 @@
 
 ```bash
 # GUI
-python src\main.py        (или: python -m src)
-python -m src.gui.main_window
+python -m src gui
 
 # CLI
-python -m src.cli calculate input.xlsx -o results.xlsx
+python -m src calculate input.xlsx -o results.xlsx
 ```
 
 ### 2. Тестирование

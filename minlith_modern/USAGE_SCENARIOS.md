@@ -1669,13 +1669,13 @@ python -m src validate data.xlsx
 ### 11.4 chart
 
 ```bash
-python -m src chart data.xlsx --type tas -o chart.png
-# ВХОД: data.xlsx, тип=tas
+python -m src chart data.xlsx --type a-cn-k -o chart.png
+# ВХОД: data.xlsx, тип=a-cn-k
 # ВЫХОД: chart.png
 
-python -m src chart data.xlsx --type harker --interactive
-# ВХОД: data.xlsx, тип=harker
-# ВЫХОД: harker.html (Plotly интерактивный)
+python -m src chart data.xlsx --type bar --interactive
+# ВХОД: data.xlsx, тип=bar
+# ВЫХОД: bar.html (Plotly интерактивный)
 ```
 
 ### 11.5 report
@@ -1787,6 +1787,6 @@ dist/minlith/
 ```bash
 # Запуск из папки сборки
 dist/minlith/minlith.exe calculate data.xlsx
-dist/minlith/minlith.exe chart data.xlsx --type tas
+dist/minlith/minlith.exe chart data.xlsx --type a-cn-k
 dist/minlith/minlith.exe report data.xlsx -o report.pdf
 ```

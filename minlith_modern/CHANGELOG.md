@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Documentation
+- **README переработан как входная точка для нового пользователя.** Добавлены
+  оглавление, 4 реальных скриншота GUI, быстрый старт с venv и примером
+  `examples/input.xlsx`, 7 пользовательских возможностей, единая таблица
+  движков, исправленный Python API, компактные CLI-примеры, troubleshooting
+  и ссылки на `LICENSE`/`LICENSING.md`/`CLA.md`/`CHANGELOG.md`. Детали
+  сборки, архитектуры и контрибьютинга вынесены в `BUILDING.md`,
+  `ARCHITECTURE.md` и `CONTRIBUTING.md`. Убраны устаревшие числа тестов и
+  неверные команды (`python -m src.gui.app`, `--type tas`).
+- **Справка CLI приведена к фактическому набору диаграмм.** `chart --type`
+  перечисляет рабочие значения, `list-charts` отдельно показывает
+  интерактивные типы GUI и доступные через CLI. Примеры в
+  `USAGE_SCENARIOS.md` и команды запуска в `WORKFLOW.md` обновлены.
+
 ### Added
 - **Установочная версия для ПК (Setup-инсталлятор).** `build_installer.bat` собирает `../minlith_exe/MINLITH-Setup-<версия>.exe` (Inno Setup 6): сам запускает `build_exe.bat`, версию берёт из `pyproject.toml`, ISCC ищется в Program Files/реестре (или `ISCC_EXE`), при отсутствии ставится через winget. Установщик: язык RU/EN, Program Files или per-user `%LocalAppData%\Programs` без админа (`PrivilegesRequiredOverridesAllowed`), ярлыки «Пуск» + рабочий стол (опц.), `/VERYSILENT`, деинсталлятор; данные `~/.minlith` при удалении сохраняются. Иконка приложения `assets/minlith.ico` (генератор `scripts/make_icon.py`: кристалл на тёмной плитке) — теперь и у exe (`--icon` PyInstaller), и у Setup/ярлыков. Скрипт установщика: `installer/minlith_installer.iss`.
 - **Воспроизводимая проверка синтетической сетки.** Новый скрипт

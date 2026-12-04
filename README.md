@@ -18,9 +18,12 @@
 
 ```bash
 cd minlith_modern
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-python -m src.gui.app        # GUI
-python -m src.cli calculate input.xlsx -o results.xlsx   # CLI
+
+python -m src gui                                      # GUI
+python -m src calculate examples/input.xlsx -o results.xlsx   # CLI
 ```
 
 Подробнее: [`minlith_modern/README.md`](minlith_modern/README.md).
@@ -38,5 +41,6 @@ python -m src.cli calculate input.xlsx -o results.xlsx   # CLI
 
 - Полный паритет расчётного движка с Excel-оригиналом: **16000/16000** (2026-09-16);
   воспроизводится скриптом `minlith_modern/scripts/verify_synthetic_grid.py`.
-- Тесты: **1323 passed, 4 skipped** (`minlith_modern/` → `python -m pytest -q`).
+- Тесты: `python -m pytest -q` в `minlith_modern/` (актуальное число —
+  в выводе pytest).
 - Правило работы с репо — в [`AGENTS.md`](AGENTS.md).

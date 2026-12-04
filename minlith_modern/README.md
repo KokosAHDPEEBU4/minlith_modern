@@ -2,272 +2,343 @@
 
 Нормативный минералогический расчёт из химического состава горных пород.
 
-## Описание
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
+![License](https://img.shields.io/badge/license-AGPL--3.0%20%2F%20Commercial-blue)
+![Version](https://img.shields.io/badge/version-0.7.0-informational)
+![Build](https://img.shields.io/badge/build-Windows%20x64-lightgrey)
 
-MINLITH Modern — это перезапись легендарной Excel-программы MINLITH на современный Python. Конвертирует весовые проценты оксидов (SiO₂, TiO₂, Al₂O₃, Fe₂O₃, FeO, MgO, CaO, Na₂O, K₂O, P₂O₅, MnO, C, SO₃, F, Cl, S, CO₂, SO) в весовые проценты минералов.
+## Содержание
+
+- [Что это](#что-это)
+- [Скриншоты](#скриншоты)
+- [Быстрый старт](#быстрый-старт)
+- [Возможности](#возможности)
+- [Движки расчёта](#движки-расчёта)
+- [Использование](#использование)
+  - [GUI](#gui)
+  - [CLI](#cli)
+  - [Python API](#python-api)
+- [Диаграммы и отчёты](#диаграммы-и-отчёты)
+- [Разработка и тесты](#разработка-и-тесты)
+- [Сборка](#сборка)
+- [Структура проекта](#структура-проекта)
+- [Типовые проблемы](#типовые-проблемы)
+- [Лицензирование](#лицензирование)
+- [Контакты](#контакты)
+
+## Что это
+
+MINLITH Modern — перезапись легендарной Excel-программы MINLITH на Python.
+Она берёт весовые проценты 18 оксидов (SiO₂, TiO₂, Al₂O₃, Fe₂O₃, FeO, MgO,
+CaO, Na₂O, K₂O, P₂O₅, MnO, C, SO₃, F, Cl, S, CO₂, SO) и рассчитывает
+весовые проценты минералов: альбита, анортита, ортоклаза, кварца, иллита,
+хлорита, карбонатов и других. Дополнительно определяются тип породы 1–5,
+остатки оксидов (defect), геохимические индексы и маршрут принятия решений.
+
+Например, по составу базальта программа показывает, сколько в нём кварца,
+полевых шпатов, пироксенов и глинистых минералов, к какому типу MINLITH
+относится порода и какие ветки алгоритма сработали.
+
+```
+вход:  18 оксидов, вес. %          →  выход: минералы, вес. %
+       тип породы, дефект, индексы     маршрут веток, диаграммы, отчёты
+```
+
+## Скриншоты
+
+| **Результаты расчёта** | **Диаграммы** |
+|---|---|
+| ![Результаты](docs/screenshots/01-results.png) | ![Диаграммы](docs/screenshots/02-charts.png) |
+
+| **Граф разветвлений** | **Настройки** |
+|---|---|
+| ![Граф разветвлений](docs/screenshots/03-branch-graph.png) | ![Настройки](docs/screenshots/04-settings.png) |
+
+## Быстрый старт
+
+Нужен **Python 3.12+ (64-бит)**. Компилятор не требуется: PyQt6, numpy,
+scipy и остальные зависимости ставятся готовыми колёсами. GUI работает на
+Windows, Linux и macOS; portable-сборка ниже — для Windows x64.
+
+```bash
+cd minlith_modern
+
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# GUI
+python -m src gui
+
+# CLI на примере из examples/
+python -m src calculate examples/input.xlsx -o results.xlsx
+python -m src chart examples/input.xlsx --type bar -o chart.png
+python -m src report examples/input.xlsx --template full -o report.pdf
+```
+
+В `examples/input.xlsx` четыре образца: гранит, базальт, сланец и песчаник.
+После расчёта в консоли будет что-то вроде:
+
+```
+Гранит   -> TYPE_2
+Базальт  -> TYPE_4
+Сланец   -> TYPE_4
+Песчаник -> TYPE_2
+```
+
+`results.xlsx` содержит листы `Results`, `Input`, `Defect` и `GeoParams`;
+`chart.png` — столбчатую диаграмму минерального состава; `report.pdf` —
+готовый отчёт по шаблону `full`.
 
 ## Возможности
 
-- Полная реализация алгоритма MINLITH (типы 1-5, ~500+ условий ветвления)
-- Auto-calibration — автоматическое восстановление параметров алгоритма из Excel через scipy
-- PyQt6 GUI с drag-and-drop, предпросмотром, прогресс-барами
-- Настройки: сайдбар-навигация (Расчёт / Экспорт / Диаграммы / Интерфейс), поиск настроек, карточки, адаптация под тёмную/светлую тему
-- SQLite база данных с версионированием
-- 8 типов диаграмм (matplotlib): bar, pie, defect, A-CN-K, heatmap, rock type, box plot, PCA biplot
-- 6 интерактивных диаграмм (Plotly HTML): bar, pie, A-CN-K, heatmap, boxplot, rock type (экспорт из GUI: «Диаграммы» → «Интерактивный HTML…», и CLI `--interactive`)
-- Диаграммы в GUI: вкладки (кнопка «＋» рядом с последней), три уровня выбора слева-направо (диаграммы | образцы | минералы), подсказка с именем образца при наведении на точку
-- Граф разветвлений: дерево решений, подсветка маршрута образца, ручной выбор ветки + пересчёт; сравнение движков `excel_parity` vs `excel_exact` «бок о бок» (страница «Результаты» → «Сравнить движки»)
-- Генератор отчётов (PDF, Word, HTML) с встроенными диаграммами
-- 5 шаблонов отчётов: brief, standard, full, core, geochemical
-- Параллельный расчёт через ProcessPoolExecutor
-- Экспорт в Excel (с листом GeoParams), CSV, JSON, LaTeX
-- Импорт XRF (Bruker/Panalytical/Rigaku)
-- Геохимические параметры: CIA, ICV, PIA, ASI, AI
-- AnomalyDetector (10 правил: гипс, сумма, Fe, апатит, дефект, карбонат, полевой шпат, P, отрицательные минералы)
-- Explainer — человекочитаемые объяснения расчёта на русском языке
-- Резервное копирование и импорт базы данных
-- Кэширование с TTL (7 дней)
-- Таймаут расчёта на образец
-- Debug trace collector
-- Property-based тестирование (Hypothesis)
-- Светлая и тёмная темы
+- **Расчёт по 18 оксидам** с определением типа породы 1–5, остатков оксидов
+  и геохимических индексов (CIA, ICV, PIA, ASI, AI).
+- **GUI**: перетаскивание файлов, таблица ввода, предпросмотр, прогресс,
+  результаты, маршрут веток, светлая и тёмная темы.
+- **Диаграммы**: 8 статических (matplotlib) и 6 интерактивных HTML (Plotly).
+- **Отчёты** PDF, Word и HTML по 5 шаблонам, со встроенными диаграммами.
+- **Экспорт** в Excel, CSV, JSON и LaTeX; импорт XRF (Bruker, Panalytical
+  и совместимые форматы) и таблиц `.xlsx`/`.xls`/`.csv`/`.zip`.
+- **Выбор движка расчёта**, включая режим 1:1 с Excel.
+- **CLI** для пакетных расчётов, диаграмм, отчётов и резервных копий БД.
 
-## Стек технологий
+## Движки расчёта
 
-- Python 3.12+
-- PyQt6
-- numpy, pandas, openpyxl, scipy
-- SQLAlchemy + Alembic
-- matplotlib + plotly
-- reportlab + python-docx + jinja2
-- hypothesis (property-based testing)
+| Движок | Что делает | Когда использовать |
+|---|---|---|
+| `excel_parity` | Повторяет алгоритм Excel в float64 без пошаговых `ROUND`. | Основной режим; используется CLI `calculate` по умолчанию. |
+| `excel_exact` | Полная копия книги MINLITH: формулы, VBA-логика и пошаговые `ROUND`, включая накопление ошибки округления. | Сверка с оригинальным Excel «бит в бит». |
+| `geological_theory` | Самостоятельный расчёт по геологической теории (файлы 00–07). | Исследования и сравнение с Excel-логикой. Это же режим по умолчанию у `Calculator()` без конфига. |
+| `python_rework` | Заявленная Python-переработка. | **В разработке.** Пока не подключена и автоматически откатывается на `geological_theory`. |
 
-## Установка
+Выбор движка:
 
-```bash
-pip install -r requirements.txt
-```
+- в GUI — «Настройки» → «Движок расчёта»;
+- на верхней панели — две кнопки Excel-режимов (`excel_parity` и `excel_exact`);
+- в CLI — `--engine` / `-e`;
+- в API — `CalculationConfig(calculation_engine="...")`.
 
 ## Использование
 
 ### GUI
 
 ```bash
-python -m src.gui.app
-# или
-minlith-gui
+python -m src gui
 ```
+
+1. Откройте «Файлы» и перетащите `.xlsx`, `.xls`, `.csv` или `.zip` либо
+   нажмите «Импорт».
+2. Проверьте составы на странице «Ввод» и нажмите «Рассчитать».
+3. Результаты, диаграммы, отчёты и граф разветвлений доступны в
+   соответствующих разделах бокового меню.
+
+На странице «Результаты» можно выбрать образец, посмотреть минералы,
+открыть маршрут веток и сравнить движки `excel_parity` и `excel_exact`
+бок о бок.
 
 ### CLI
 
 ```bash
 # Расчёт
-python -m src calculate input.xlsx -o results.xlsx
+python -m src calculate examples/input.xlsx -o results.xlsx
 
-# С подробным выводом
-python -m src calculate input.xlsx -V --timeout 300
+# Статическая диаграмма
+python -m src chart examples/input.xlsx --type bar -o chart.png
 
-# Диаграмма
-python -m src chart input.xlsx --type tas -o chart.png
-
-# Диаграмма (интерактивная)
-python -m src chart input.xlsx --type tas --interactive -o chart.html
+# Интерактивная диаграмма (Plotly HTML)
+python -m src chart examples/input.xlsx --type bar --interactive -o chart.html
 
 # Отчёт
-python -m src report input.xlsx --template full -o report.pdf
-python -m src report input.xlsx --template core -o report.pdf
-python -m src report input.xlsx --template geochemical -o report.pdf
+python -m src report examples/input.xlsx --template full -o report.pdf
 
-# Резервная копия
-python -m src backup -o backups/
+# Проверка и информация о файле
+python -m src validate examples/input.xlsx
+python -m src info examples/input.xlsx
 
-# Экспорт БД
-python -m src export-db -o export.json
-
-# Список диаграмм
+# Справочники
 python -m src list-charts
-
-# Список шаблонов
 python -m src list-templates
 
-# Валидация
-python -m src validate input.xlsx
-
-# Инфо об образце
-python -m src info input.xlsx
+# Резервная копия и экспорт БД
+python -m src backup -o backups/
+python -m src export-db -o export.json
 ```
 
-### Авто-калибровка
+Основные флаги:
 
-```bash
-# Запуск калибровки из Excel
-python calibrate.py --input MINLITH1.xlsx --output calibration_config.json --maxiter 1000
-```
+| Флаг | Команды | Описание |
+|---|---|---|
+| `--verbose`, `-V` | `calculate` | Подробный вывод и debug trace. |
+| `--timeout N` | `calculate` | Таймаут расчёта на образец, секунд (по умолчанию 120). |
+| `--config FILE` | `calculate` | JSON-файл конфигурации. |
+| `--engine`, `-e` | `calculate` | Движок расчёта; см. [таблицу выше](#движки-расчёта). |
+| `--no-cache` | `calculate` | Не использовать кэш результатов. |
+| `--force` | `calculate` | Пересчитать, игнорируя кэш. |
+| `--format`, `-f` | `calculate`, `report` | Формат результата: `xlsx`, `csv`, `json`, `pdf`, `docx`, `html`. Для `report` это формат отчёта. У `chart` формат определяется расширением `-o` и флагом `--interactive`. |
+| `--template`, `-t` | `calculate`, `report` | Шаблон отчёта: `brief`, `standard`, `full`, `core`, `geochemical`. |
+| `--type`, `-T` | `chart` | Тип диаграммы; список — `python -m src list-charts`. |
+| `--dpi N` | `chart` | Разрешение изображения. |
+| `--interactive` | `chart` | Экспорт в интерактивный HTML (Plotly). |
 
-### Флаги CLI
+Глобальные флаги `--timeout`, `--config`, `--engine` и `--verbose` сейчас
+читает только `calculate`. Команды `chart` и `report` используют
+`Calculator()` с настройками по умолчанию (в том числе `geological_theory`).
 
-| Флаг | Описание |
-|------|----------|
-| `--verbose`, `-V` | Подробный вывод (debug trace) |
-| `--timeout N` | Таймаут расчёта на образец (сек, по умолчанию 120) |
-| `--config FILE` | Путь к JSON конфигурации |
-| `--no-cache` | Не использовать кэш |
-| `--force` | Принудительный пересчёт (игнорировать кэш) |
-| `--format`, `-f` | Формат вывода (xlsx, csv, json, pdf, docx, html) |
-| `--template`, `-t` | Шаблон отчёта (brief, standard, full, core, geochemical) |
-| `--dpi N` | Разрешение диаграммы |
-| `--interactive` | Экспорт в интерактивный HTML (Plotly) |
-| `--engine`, `-e` | Движок расчёта: `excel_parity` (как в Excel с корректными округлениями, по умолчанию), `excel_exact` (полная 1:1 копия Excel с ROUND), `geological_theory` (по геологической теории), `python_rework` (Python-переработка) |
+> Точные названия диаграмм для `--type` смотрите в `python -m src list-charts`.
+> Например, для A-CN-K используйте `--type a-cn-k`, для столбчатой —
+> `--type bar`. Значение `tas` в этой версии не поддерживается.
 
 ### Python API
 
 ```python
-from src.core.models import OxideComposition, Sample
+from src.core.models import CalculationConfig, OxideComposition, Sample
 from src.core.calculator import Calculator
 
 comp = OxideComposition(
-    sio2=52.5, al2o3=23.41, fe2o3=1.71, feo=8.06,
+    sio2=52.5, tio2=0.99, al2o3=23.41, fe2o3=1.71, feo=8.06,
     mgo=2.35, cao=0.28, na2o=0.94, k2o=3.45,
+    p2o5=0.31, mno=0.157502,
+    # Остальные 7 оксидов (C, SO3, F, Cl, S, CO2, SO) по умолчанию 0.0.
 )
 sample = Sample(name="T-O2", composition=comp)
-calc = Calculator()
+
+calc = Calculator(config=CalculationConfig(calculation_engine="excel_parity"))
 result = calc.calculate_single(sample)
 
-print(result.rock_type)          # RockType.TYPE_5
-print(result.minerals_weight.ab) # 7.82
-print(result.defect)             # oxide residuals
-print(result.anomalies)          # list[AnomalyHypothesis]
-
-# Движок расчёта:
-#   excel_parity      — «как в Excel» с корректными округлениями: тот же алгоритм
-#                       в float64 без пошаговых ROUND (по умолчанию)
-#   excel_exact       — полная 1:1 копия Excel: формулы + VBA + пошаговые ROUND,
-#                       включая накопление ошибки округления книги MINLITH
-#   geological_theory — «самостоятельная попытка»: расчёт по геологической теории
-#   python_rework     — «переработанный под Python»: пользовательская реализация
-#                       (пока не подключена)
-calc_excel = Calculator(config=CalculationConfig(calculation_engine="excel_parity"))
-calc_exact = Calculator(config=CalculationConfig(calculation_engine="excel_exact"))
+print(result.rock_type.name)      # TYPE_5 — тип 5 по классификации MINLITH
+print(result.minerals_weight.ab)  # 7.82 — альбит (Ab), вес. %
+print(result.defect)              # остатки оксидов
+print(result.anomalies)           # список аномалий/гипотез
 ```
 
-> В GUI движок выбирается на странице «Настройки» → «Движок расчёта», а также на
-> тулбаре «Движки расчёта» («Excel (корректные округл.)» / «Excel 1:1 (ROUND)» /
-> «Геол. теория» / «Python-переработка»).
+`MineralComposition` хранит короткие имена полей: `ab` — альбит, `an` —
+анортит, `or_` — ортоклаз, `q` — кварц, `ill` — иллит, `chl` — хлорит.
+Полный список — в `src/core/models.py`.
 
-## Сборка
+## Диаграммы и отчёты
 
-Portable-сборка (windowed) — автоматический скрипт:
+- **8 статических диаграмм (matplotlib):** bar, pie, defect, A-CN-K, heatmap,
+  rock type, box plot, PCA biplot.
+- **6 интерактивных диаграмм (Plotly HTML):** bar, pie, A-CN-K, heatmap,
+  boxplot, rock type.
+- **5 шаблонов отчётов:** brief, standard, full, core, geochemical.
 
-```bat
-build_exe.bat              :: onedir (по умолчанию) — быстрый запуск
-build_exe.bat --onefile    :: один файл (медленнее стартует — распаковка в temp)
-```
-
-Результат по умолчанию: **`../minlith_exe/MINLITH/MINLITH.exe`** (папка; для
-переноса на другое устройство копируйте её целиком). При `--onefile` — один
-`../minlith_exe/MINLITH.exe`. Python на целевой машине не нужен (Windows x64).
-
-> **Почему onedir по умолчанию:** `--onefile` при каждом запуске распаковывает
-> ~180 МБ во временную папку (+сканирование антивирусом) — старт долгий.
-> `onedir` запускается почти сразу.
-
-Сборка включает ресурсы `src/gui/styles/*.qss` и `src/core/excel_port/data/*`;
-Python/PyInstaller проверяются автоматически (PyInstaller ставится при отсутствии).
-
-Ручные варианты: `python build.py` (старый, onedir) или `pyinstaller minlith.spec`.
-
-### Установочная версия (инсталлятор)
-
-```bat
-build_installer.bat
-```
-
-Результат: **`../minlith_exe/MINLITH-Setup-<версия>.exe`** — обычный
-установщик Windows (версия берётся из `pyproject.toml`). Скрипт сам
-запускает `build_exe.bat` (свежая onedir-сборка), затем Inno Setup 6:
-ISCC ищется в Program Files и реестре (или переменная `ISCC_EXE`),
-при отсутствии ставится автоматически через winget.
-
-Установщик «как у обычных приложений»: выбор языка (русский/английский),
-установка в Program Files (по умолчанию) или в `%LocalAppData%\Programs`
-(без прав администратора — переключается в диалоге или ключом
-`/CURRENTUSER`), ярлык в меню «Пуск» (+ опционально на рабочий стол),
-тихая установка ключами `/VERYSILENT /NORESTART`, деинсталляция через
-«Установка и удаление программ». Данные пользователя (`~/.minlith`:
-настройки и база расчётов) при удалении программы сохраняются.
-
-## Тесты
+Авторитетные списки формируют сами команды:
 
 ```bash
-# Все тесты (1323 passed, 4 skipped)
-python -m pytest tests/ -v
+python -m src list-charts
+python -m src list-templates
+```
+
+> В CLI флаг `--interactive` сейчас гарантированно работает для `bar`, `pie`
+> и `heatmap`. Остальные интерактивные типы (A-CN-K, box plot, rock type)
+> доступны из GUI.
+
+В GUI диаграммы открываются на странице «Диаграммы»: выберите типы,
+образцы и минералы, затем нажмите «Построить выбранные». Интерактивный HTML
+экспортируется кнопкой «Интерактивный HTML…».
+
+## Разработка и тесты
+
+```bash
+pip install -r requirements-dev.txt
+
+# Все тесты
+python -m pytest tests/ -q
 
 # С покрытием
 python -m pytest tests/ --cov=src --cov-report=term-missing
 
-# Только property-based тесты
-python -m pytest tests/test_property.py -v
+# Property-based и сценарные тесты
+python -m pytest tests/test_property.py -q
+python -m pytest tests/test_scenarios.py -q
 
-# Scenario тесты
-python -m pytest tests/test_scenarios.py -v
+# Линтер
+python -m ruff check src/ tests/
 ```
+
+Автокалибровка по эталонной книге MINLITH:
+
+```bash
+python scripts/calibrate.py MINLITH1.xlsx -o scripts/calibration_config.json --maxiter 1000
+```
+
+Конкретное число тестов намеренно не зафиксировано в README — смотрите
+вывод `pytest`. Правила для контрибьюторов — в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Сборка
+
+```bat
+build_exe.bat              :: onedir, быстрый запуск
+build_exe.bat --onefile    :: один файл, медленнее стартует
+build_installer.bat        :: установщик Windows (Inno Setup 6)
+```
+
+Результат: `../minlith_exe/MINLITH/MINLITH.exe` (папку копируйте целиком)
+или `../minlith_exe/MINLITH-Setup-<версия>.exe`. Python на целевой машине
+не нужен.
+
+Почему onedir по умолчанию, что входит в сборку и как собрать вручную —
+в [BUILDING.md](BUILDING.md).
 
 ## Структура проекта
 
 ```
 minlith_modern/
-├── src/
-│   ├── core/           # Расчётный движок
-│   │   ├── calculator.py       # Оркестратор
-│   │   ├── excel_parity/       # Движок «как в Excel» (корректные округления, без ROUND)
-│   │   │   └── branches.py     # Траектория веток (BranchPath) — база графа разветвлений
-│   │   ├── excel_exact/        # Движок «Excel 1:1» (адаптер к excel_port, с ROUND)
-│   │   ├── excel_port/         # Реплика Excel-версии (бит-в-бит, со всеми ROUND)
-│   │   ├── geological_theory.py # Движок по геологической теории (файлы 00-07)
-│   │   ├── algorithm.py        # Протокол алгоритма
-│   │   ├── models.py           # Датаклассы
-│   │   ├── coefficients.py     # k1-k4 коэффициенты
-│   │   ├── constants.py        # Молярные массы
-│   │   ├── validation.py       # Валидация
-│   │   ├── types_logic.py      # Логика типов 1-5
-│   │   ├── calibrator.py       # Авто-калибровка
-│   │   ├── anomaly_detector.py # Детектор аномалий
-│   │   ├── explainer.py        # Объяснения
-│   │   └── debug_tracer.py     # Trace collector
-│   ├── io/             # Ввод-вывод
-│   │   ├── excel.py            # Excel reader/writer
-│   │   ├── csv_handler.py      # CSV reader/writer
-│   │   └── xrf_importer.py     # XRF импорт
-│   ├── charts/         # Диаграммы
-│   ├── reports/        # Генераторы отчётов
-│   ├── database/       # SQLite + ORM
-│   ├── gui/            # PyQt6 GUI
-│   ├── utils/          # Кэш, конфиг, логгер
-│   └── cli.py          # CLI интерфейс
-├── tests/              # 1323 тестов (4 skipped)
-│   ├── test_property.py       # Hypothesis property-based
-│   ├── test_scenarios.py      # 75 scenario тестов
-│   ├── test_coverage_boost.py # Покрытие калибратора/кэша
-│   ├── test_types_logic.py    # 20 тестов типов 1-5
-│   ├── test_coefficients.py   # 11 тестов коэффициентов
-│   ├── test_excel.py          # 5 тестов Excel export
-│   ├── test_repository.py     # 6 тестов CRUD
-│   ├── test_cli.py            # 2 теста CLI
-│   └── ...
-├── calibrate.py        # CLI для калибровки
-├── calibration_config.json
-├── build_installer.bat # Установочная версия: MINLITH-Setup-<версия>.exe (Inno Setup 6)
-├── assets/minlith.ico  # Иконка приложения (генератор — scripts/make_icon.py)
-├── installer/minlith_installer.iss  # Скрипт установщика (Inno Setup 6)
-└── minlith.spec        # PyInstaller
+├── src/                 # расчётное ядро, GUI, CLI, диаграммы, отчёты, БД
+├── tests/               # unit, scenario и property-based тесты
+├── examples/            # пример входного файла input.xlsx
+├── docs/                # скриншоты, теория, спецификации
+├── scripts/             # сборка, калибровка, проверка паритета
+├── templates/           # Excel-шаблоны и шаблоны отчётов
+├── build_exe.bat        # portable-сборка
+├── build_installer.bat  # установщик Windows
+├── pyproject.toml
+├── CHANGELOG.md
+└── minlith.spec         # PyInstaller
 ```
+
+Подробное дерево модулей, поток данных и устройство движков —
+в [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Типовые проблемы
+
+**`No module named src.gui.app`.** Такого модуля нет. Запускайте
+`python -m src gui` из папки `minlith_modern`.
+
+**Не ставится PyQt6.** Проверьте, что Python 64-битный и версии 3.12+;
+обновите `pip`. Компилятор не нужен — должны использоваться готовые wheels.
+
+**Excel-файл не читается.** Поддерживаются `.xlsx`, `.xls`, `.csv` и `.zip`.
+В листе должны быть названия образцов в строке 1 (начиная с колонки B) и
+оксиды `SiO2`…`SO` в колонках A, строки 2–19. Готовый образец формата —
+`examples/input.xlsx`.
+
+**Предупреждение о сумме оксидов.** Нормальный диапазон — 98–102 %.
+Проверьте анализ; при необходимости включите автокоррекцию в «Настройках».
+
+**Диаграммы пустые.** Сначала выполните расчёт, затем на странице
+«Диаграммы» выберите типы и нажмите «Построить выбранные».
+
+**Portable-сборка не запускается.** Копируйте всю папку `MINLITH`, а не
+только `.exe`; сборка рассчитана на Windows x64.
 
 ## Лицензирование
 
-- Community-версия — **AGPL-3.0-only** (`LICENSE` в корне репозитория).
-- Для компаний, которым не подходит AGPL, доступна платная коммерческая
-  лицензия — см. `LICENSING.md` в корне.
-- Внешние вклады принимаются по CLA (`CLA.md`), чтобы правообладатель мог
-  предлагать код и по коммерческой лицензии.
+- Community-версия — **AGPL-3.0-only**: [LICENSE](../LICENSE).
+- Коммерческая лицензия для компаний, которым не подходит AGPL:
+  [LICENSING.md](../LICENSING.md).
+- Внешние вклады принимаются по CLA: [CLA.md](../CLA.md).
 
-Контакт для коммерческих запросов: **ssdbd2094@gmail.com**.
+История изменений — [CHANGELOG.md](CHANGELOG.md).
+
+## Контакты
+
+Коммерческие запросы и вопросы по лицензированию:
+**ssdbd2094@gmail.com**
