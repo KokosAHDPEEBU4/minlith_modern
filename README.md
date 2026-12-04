@@ -32,7 +32,7 @@ python -m src.cli calculate input.xlsx -o results.xlsx   # CLI
   порядок оформления в [`LICENSING.md`](LICENSING.md).
 - Внешние вклады — по [`CLA.md`](CLA.md).
 
-Контакт для коммерческих запросов: **[укажите e-mail]**.
+Контакт для коммерческих запросов: **ssdbd2094@gmail.com**.
 
 ## Статус
 
