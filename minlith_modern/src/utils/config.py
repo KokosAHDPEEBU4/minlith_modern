@@ -78,6 +78,10 @@ class ConfigManager:
         engine = self._data.get("calculation_engine")
         if isinstance(engine, str) and engine in LEGACY_ENGINE_ALIASES:
             self._data["calculation_engine"] = LEGACY_ENGINE_ALIASES[engine]
+        if self._data.get("calculation_engine") not in ("excel_parity", "excel_exact"):
+            # В интерфейсе поддерживаются только два движка; старые конфиги
+            # с geological_theory/python_rework переводим на основной.
+            self._data["calculation_engine"] = "excel_parity"
 
     def save(self, debounce: bool = False) -> None:
         """Persist current settings to disk.

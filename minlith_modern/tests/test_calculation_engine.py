@@ -60,3 +60,13 @@ def test_config_migrates_legacy_key_and_value(tmp_path) -> None:
     cfg = ConfigManager(cfg_path)
     assert cfg.get("calculation_engine") == "excel_parity"
     assert cfg.get("algorithm_mode") is None
+
+
+def test_config_migrates_unsupported_engine_to_excel_parity(tmp_path) -> None:
+    cfg_path = tmp_path / "settings.json"
+    cfg_path.write_text(
+        json.dumps({"calculation_engine": "geological_theory"}),
+        encoding="utf-8",
+    )
+    cfg = ConfigManager(cfg_path)
+    assert cfg.get("calculation_engine") == "excel_parity"

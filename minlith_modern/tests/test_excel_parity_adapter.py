@@ -68,7 +68,7 @@ def test_calculator_resolves_engine_excel_parity():
 
 
 def test_calculator_keeps_geological_theory_default():
-    """Без явного алгоритма Calculator остаётся на GeologicalTheoryAlgorithm."""
+    """Calculator() без конфига сохраняет легаси-дефолт для API."""
     from src.core.geological_theory import GeologicalTheoryAlgorithm
     calc = Calculator()
     assert isinstance(calc.algorithm, GeologicalTheoryAlgorithm)

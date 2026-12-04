@@ -256,11 +256,12 @@ def cmd_chart(args: argparse.Namespace) -> int:
 
     from src.charts import BUILTIN_CHARTS, ChartData
     from src.core.calculator import Calculator
+    from src.core.models import CalculationConfig
     from src.io.csv_handler import read_csv
     from src.io.excel import load_samples
     from src.io.zip_handler import load_samples_from_zip
 
-    calc = Calculator()
+    calc = Calculator(config=CalculationConfig(calculation_engine="excel_parity"))
     all_results = []
 
     for input_path in args.input:
@@ -331,11 +332,12 @@ def cmd_chart(args: argparse.Namespace) -> int:
 def cmd_report(args: argparse.Namespace) -> int:
     """Generate a report from input data."""
     from src.core.calculator import Calculator
+    from src.core.models import CalculationConfig
     from src.io.csv_handler import read_csv
     from src.io.excel import load_samples
     from src.io.zip_handler import load_samples_from_zip
 
-    calc = Calculator()
+    calc = Calculator(config=CalculationConfig(calculation_engine="excel_parity"))
     all_results = []
 
     for input_path in args.input:
@@ -460,12 +462,11 @@ def main_cli() -> int:
                         help="Таймаут расчёта на образец (сек)")
     parser.add_argument(
         "--engine", "-e",
-        choices=["excel_parity", "excel_exact", "geological_theory", "python_rework"],
+        choices=["excel_parity", "excel_exact"],
         default="excel_parity",
         help="Движок расчёта: excel_parity (как в Excel с корректными "
-             "округлениями, по умолчанию), excel_exact (полная 1:1 копия Excel "
-             "с ROUND), geological_theory (по геологической теории) или "
-             "python_rework (Python-переработка)")
+             "округлениями, по умолчанию) или excel_exact (полная 1:1 копия "
+             "Excel с ROUND)")
     parser.add_argument("--config", type=str, default=None,
                         help="Путь к файлу конфигурации JSON")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
