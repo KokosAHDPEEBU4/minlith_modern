@@ -391,7 +391,8 @@ def cmd_list_charts(args: argparse.Namespace) -> int:
     for c in BUILTIN_CHARTS:
         print(f"  {c.get_name():20s}  {c.get_description()}")
     print()
-    print("Интерактивные (Plotly): bar, pie, acnk, heatmap, boxplot, rock_type")
+    print("Интерактивные (Plotly HTML, GUI): bar, pie, acnk, heatmap, boxplot, rock_type")
+    print("CLI --interactive: bar, pie, heatmap")
     return 0
 
 
@@ -501,8 +502,8 @@ def main_cli() -> int:
     _add_common_args(p_chart)
     p_chart.add_argument("-o", "--output", help="Путь для выходного файла")
     p_chart.add_argument("--type", "-T", default="bar",
-                         help="Тип диаграммы: bar, pie, acnk, defect, heatmap, "
-                              "box_plot, rock_type, pca_biplot")
+                         help="Тип диаграммы: bar, pie, defect, a-cn-k, heatmap, "
+                              "rock type, box plot, pca biplot (регистр не важен)")
     p_chart.add_argument("--dpi", type=int, default=150, help="Разрешение изображения (DPI)")
     p_chart.add_argument("--interactive", action="store_true",
                          help="Экспорт в интерактивный HTML (Plotly)")
