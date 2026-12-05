@@ -33,10 +33,14 @@ echo [3/4] Очистка прошлой сборки...
 if exist "%OUT%" rmdir /s /q "%OUT%"
 mkdir "%OUT%"
 
+rem Версия в свойствах exe (Проводник → «Подробно»): из pyproject.toml
+python "%PROJ%scripts\make_version_file.py" "%OUT%\_version_info.py"
+
 echo [4/4] Сборка MINLITH.exe (onedir%ONEFILE%)...
 python -m PyInstaller --noconfirm --clean --windowed %ONEFILE% ^
     --name MINLITH ^
     --icon "%PROJ%assets\minlith.ico" ^
+    --version-file "%OUT%\_version_info.py" ^
     --distpath "%OUT%" ^
     --workpath "%OUT%\_work" ^
     --specpath "%OUT%" ^
